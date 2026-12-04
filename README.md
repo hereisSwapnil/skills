@@ -29,20 +29,20 @@ curl -fsSL https://raw.githubusercontent.com/hereisSwapnil/skills/main/install.s
 
 #### Install Targets (`--target` / `--dir`)
 
-| Flag | Destination | Best For |
-| :--- | :--- | :--- |
-| `--target agents` *(default)* | `~/.agents/skills` | Shared across agents (`npx skills`, Claude Code, Cursor, Codex, Antigravity) |
-| `--target gemini` | `~/.gemini/config/skills` | Antigravity global skills |
-| `--target project` | `./.agents/skills` | Current workspace / project only |
-| `--dir <path>` | Custom path | Any custom skills directory |
+| Flag                          | Destination               | Best For                                                                     |
+| :---------------------------- | :------------------------ | :--------------------------------------------------------------------------- |
+| `--target agents` *(default)* | `~/.agents/skills`        | Shared across agents (`npx skills`, Claude Code, Cursor, Codex, Antigravity) |
+| `--target gemini`             | `~/.gemini/config/skills` | Antigravity global skills                                                    |
+| `--target project`            | `./.agents/skills`        | Current workspace / project only                                             |
+| `--dir <path>`                | Custom path               | Any custom skills directory                                                  |
 
 ---
 
 ## Available Skills
 
-| Skill | Description | Last Updated |
-| :--- | :--- | :--- |
-| [mac-mole-cleanup](./mac-mole-cleanup/SKILL.md) | Safe macOS disk cleanup and optimization using Mole (`mo`) with per-item approval checklist and visual summary. | 2026-12-04 |
+| Skill                                           | Description                                                                                                     | Last Updated |
+| :---------------------------------------------- | :-------------------------------------------------------------------------------------------------------------- | :----------- |
+| [mac-mole-cleanup](./mac-mole-cleanup/SKILL.md) | Safe macOS disk cleanup and optimization using Mole (`mo`) with per-item approval checklist and visual summary. | 2026-12-04   |
 
 ---
 

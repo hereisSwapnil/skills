@@ -1,18 +1,19 @@
-# Checklist & Visual Summary Reference
+# Dynamic Checklist & Visual Summary Guide
 
-## 1. Approval Checklist Items
+## 1. Dynamic Checklist Rules (Not Hardcoded)
 
-Use short, scannable options in `ask_question` (`is_multi_select: true`):
+Never copy-paste a static list of options. Build each `ask_question` (`is_multi_select: true`) option directly from the live `--dry-run` scan and `~/.config/mole/clean-list.txt`:
 
-| Option Label | Risk | Impact |
-| :--- | :--- | :--- |
-| `(Recommended) User App Caches & Logs (<size>) \| Impact: Safe, slower 1st app launch` | Low | Apps rebuild caches on next launch |
-| `(Recommended) Browser Caches (<size>) \| Impact: Safe, keeps logins/bookmarks, reloads assets` | Low | Re-downloads cached web assets; logins/history stay intact |
-| `(Recommended) Dev Tool Caches (<size>) \| Impact: Safe, npm/pip/IDE re-download if needed` | Low | Package managers & IDEs re-fetch or re-index on next use |
-| `(Recommended) App Support & OS Temp (<size>) \| Impact: Safe, auto-regenerates` | Low | macOS and apps regenerate temp files automatically |
-| `(Recommended) System Optimize (0 B) \| Impact: Safe, refreshes DNS/Finder/QuickLook` | Low | Refreshes DNS, thumbnails, icons, and file associations |
-| `Old Project Artifacts (<size>) \| Impact: Must reinstall node_modules/Pods/venv to run old projects` | Medium | Source code stays intact; run `npm install`/`pod install` to rebuild |
-| `Old Installers in Downloads (<size>) \| Impact: Deletes .zip/.dmg files, keeps apps` | Low | Removes installer archives; installed apps stay untouched |
+1. **Omit `0 B` items** (e.g., if no installers were found, do not show an Installer option).
+2. **Group by what was actually found** with real names and exact sizes:
+   - Format: `<Specific Findings> (<Exact Size>) | Impact: <Short Impact>`
+   - Examples of dynamic options:
+     - `(Recommended) Chrome & Slack Caches (4.1 GB) | Impact: Safe, reloads web assets, keeps logins`
+     - `(Recommended) Xcode & Android Studio Caches (3.2 GB) | Impact: Safe, re-indexes/downloads on next build`
+     - `Old Projects: GlowScore, socalbid.lol, bare (3.74 GB) | Impact: Must run npm/pod/pip install to run them again`
+     - `Downloads Installers: Presentify.dmg, PodBar.zip (36 MB) | Impact: Deletes installer files, keeps installed apps`
+     - `(Recommended) System Optimize (0 B) | Impact: Safe, refreshes DNS, Finder icons & QuickLook`
+3. **Split large categories** if one app or project dominates (e.g., if Xcode DerivedData is 10 GB on its own, make it its own checkbox so the user can approve/skip it independently).
 
 ---
 
@@ -32,8 +33,6 @@ Before: [███████░░░░░░░░░░░░░] XX% used
 After:  [█████░░░░░░░░░░░░░░░] YY% used
 
 ### Breakdown & Impact
-- **Caches & Logs (`mo clean`)** — `X.XX GB` freed *(safe; apps rebuild caches)*
-- **Old Project Artifacts (`mo purge`)** — `X.XX GB` freed *(reinstall deps to run old projects)*
-- **Old Installers (`mo installer`)** — `XX MB` freed *(installed apps untouched)*
-- **System Optimize (`mo optimize`)** — `N` optimizations *(DNS, QuickLook, LaunchServices refreshed)*
+- **<Executed Item 1>** — `<X.XX GB>` freed *(<specific impact>)*
+- **<Executed Item 2>** — `<X.XX GB>` freed *(<specific impact>)*
 ```

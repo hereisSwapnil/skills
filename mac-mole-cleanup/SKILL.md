@@ -1,15 +1,15 @@
 ---
 name: mac-mole-cleanup
 description: >-
-  Safely cleans and optimizes macOS disk space using Mole (`mo` / `mole`).
+  Dynamically analyzes macOS disk usage and cleans space using Mole (`mo`).
   Use when the user asks to clean their Mac, free disk space, run Mole
   (`github.com/tw93/mole`), or preview caches, build artifacts, and installers
-  with an approval checklist and before/after visual summary.
+  with a dynamic approval checklist and before/after visual summary.
 ---
 
 # Mac Cleanup with Mole (`mo`)
 
-Clean macOS caches, old project artifacts, and installers using [Mole](https://github.com/tw93/mole), with mandatory per-item approval before any deletion and a visual before/after impact summary.
+Dynamically inspect macOS caches, project artifacts, installers, and large space consumers using [Mole](https://github.com/tw93/mole), build a **custom approval checklist from live scan results**, and present a visual before/after summary.
 
 ## Prerequisites
 
@@ -22,23 +22,29 @@ df -h / && df -k /
 
 ## Workflow
 
-### 1. Dry-Run Discovery (Read-Only)
+### 1. Live Discovery & Analysis (Read-Only)
 
-Run all dry-run scans first. Never delete anything in this phase.
+Run all dry-run scans first to see what actually exists on this Mac right now. Never delete anything in this phase.
 
-- `mo clean --dry-run` — scans user caches, browser caches, dev tool caches, and app leftovers (non-interactive; may take 1–2 minutes).
-- `mo optimize --dry-run` — previews DNS, Finder, QuickLook, and LaunchServices refreshes.
-- `mo purge --dry-run` — scans old project artifacts (`node_modules`, `Pods`, `venv`, `build`, `.next`). Opens a TUI; send `q` once totals appear.
-- `mo installer --dry-run` — scans `.dmg`/`.zip`/`.pkg` installers in `~/Downloads`. Opens a TUI; send `q` once items appear.
+- `mo clean --dry-run` — scans caches, logs, and leftovers; writes exact file breakdown to `~/.config/mole/clean-list.txt`.
+- `mo purge --dry-run` — scans old project artifacts (`node_modules`, `Pods`, `venv`, `build`, `.next`). Opens a TUI; send `q` once loaded and read the discovered projects/sizes.
+- `mo installer --dry-run` — scans `.dmg`/`.zip`/`.pkg` installers in `~/Downloads`. Opens a TUI; send `q` once loaded if items appear.
+- `mo optimize --dry-run` — previews system optimizations (DNS, Finder, QuickLook, LaunchServices).
 
-### 2. Present Approval Checklist
+### 2. Build Dynamic Approval Checklist (No Hardcoded Options)
 
-Use `ask_question` with `is_multi_select: true` so the user gets a clickable checklist for each category. Keep labels short: **Category Name + Exact Size | Impact**.
+Analyze the live outputs from Step 1 (including `~/.config/mole/clean-list.txt` if needed) and **dynamically generate** `ask_question` (`is_multi_select: true`) options:
 
-See [Checklist & Summary Template](./references/checklist-and-summary.md) for the standard category descriptions, risk levels, and impact lines.
+- **Skip empty (`0 B`) categories** — only include items actually found on this Mac.
+- **Name specific findings** — mention the real apps, dev tools, installers, or top projects discovered (e.g., `Chrome & VS Code Caches (4.2 GB)` or `Old Projects: GlowScore, Pod Bar (3.74 GB)`).
+- **Attach tailored impact** — explain what breaking/rebuilding happens for *each* specific option using short words.
+
+See [Checklist & Summary Guide](./references/checklist-and-summary.md) for the dynamic formatting rules and impact examples.
 
 > [!CAUTION]
-> Do **not** run `mo clean`, `mo purge`, or `mo installer` without explicit user approval. If the user unchecks specific `mo clean` categories, add their paths to `~/.config/mole/whitelist` before running `mo clean`.
+> Do **not** run `mo clean`, `mo purge`, or `mo installer` without explicit user approval. If the user approves only a subset:
+> - For `mo clean`: temporarily add unapproved paths to `~/.config/mole/whitelist` (or restore afterward).
+> - For `mo purge` / `mo installer`: toggle only approved items in the TUI before confirming.
 
 ### 3. Execute Approved Actions
 
@@ -46,8 +52,8 @@ Run only what the user approved:
 
 1. **System Optimization (`mo optimize`)** — non-interactive; refreshes DNS, QuickLook, Icon services, and LaunchServices.
 2. **Main Cleanup (`mo clean`)** — if prompted `System caches need sudo. Enter continue, Space skip:`, send Space (` `) unless the user wants to run sudo interactively.
-3. **Installers (`mo installer`)** — interactive TUI: send `a` (Select All, or select approved items), then `Enter` to review, then `Enter` to confirm deletion.
-4. **Project Artifacts (`mo purge`)** — interactive TUI (pre-selects stale artifacts): send `Enter` to review, then `Enter` to confirm removal.
+3. **Installers (`mo installer`)** — interactive TUI: select approved items (`Space` or `a`), then `Enter` to review, then `Enter` to confirm.
+4. **Project Artifacts (`mo purge`)** — interactive TUI: keep/toggle approved projects, then `Enter` to review, then `Enter` to confirm.
 
 ### 4. Verify & Present Visual Summary
 
@@ -57,7 +63,7 @@ Capture post-cleanup disk space:
 df -h / && df -k /
 ```
 
-Present a concise visual summary using the format in [Checklist & Summary Template](./references/checklist-and-summary.md):
-- Before / After / Total Freed table (from `df -k /` and Mole totals)
+Present a concise visual summary using [Checklist & Summary Guide](./references/checklist-and-summary.md):
+- Before / After / Net Freed table (from `df -k /` and Mole totals)
 - ASCII capacity bar (`Before` vs `After`)
-- Per-item breakdown with exact space freed and real-world impact
+- Per-item breakdown of what was actually removed and its real-world impact
